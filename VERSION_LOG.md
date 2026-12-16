@@ -4,10 +4,11 @@
 
 ## 游戏 1.1.1 — 2026-12-16（SYS-UI/SYS-BUILD 加载页）
 - 新增动态海报式加载页：启动立即显示 960×640 无边框海报窗（高清 Logo 原图 1536×1024 全幅清晰显示，同为 3:2 比例不拉伸不模糊），祥云漂移、金色光晕呼吸、光泽扫过、金色粒子上浮，底部金色加载条 +「加载中…」+ 版本号；深海军蓝底 #040a1c。
+- 加载音乐：取游戏内嵌战斗曲《山魔王的宫殿》（格里格《培尔·金特》，强劲自信、逐渐加速）提取为 assets/loading.mp3，加载页自动播放、循环、0.9 秒淡入至 50% 音量，主窗口显示时 0.38 秒淡出停止；Electron autoplayPolicy=no-user-gesture-required。
 - 主窗口隐藏至首帧渲染（ready-to-show）后显示并关闭加载窗，消除黑屏等待；20 秒兜底显示；加载失败时加载页显示错误提示并弹窗重试/退出。
 - 游戏页内另加轻量加载遮罩（云海西行 + 加载条），DOMContentLoaded 后淡出移除，覆盖重载时的黑间隙。
 - 修复版本角标：update-config/update-layer 默认值与游戏内注入层统一为当前版本（1.1.0 时角标误显 1.0.0）。
-- 修改文件：main.js（splash 窗口/隐藏主窗/失败处理）、splash.html（新）、assets/logo.png（新，Logo 原图）、game/index.html（加载遮罩+角标默认值）、package.json/update-config.json/update-layer.js（1.1.1）、electron-builder.player.json/electron-builder.dev.json（打包 splash+assets）、scripts/build-variants.js（复制 splash+assets 并清理旧资源）、scripts/installer-player.nsi/installer-dev.nsi（1.1.1）。
+- 修改文件：main.js（splash 窗口/隐藏主窗/失败处理）、splash.html（新）、assets/logo.png（新，Logo 原图）、assets/loading.mp3（新，战斗曲提取）、game/index.html（加载遮罩+角标默认值）、package.json/update-config.json/update-layer.js（1.1.1）、electron-builder.player.json/electron-builder.dev.json（打包 splash+assets）、scripts/build-variants.js（复制 splash+assets 并清理旧资源）、scripts/installer-player.nsi/installer-dev.nsi（1.1.1）。
 - 构建：DEV/GM + 玩家双版本安装包 1.1.1；旧版本文件保留回滚。备份：backups/before-loading-1.1.1/。未发布 GitHub Release，Eric 先测试。
 - 验证：main.js/preload.js/update-layer.js/build-variants.js 与双版本游戏脚本 node --check 全过；asar 内含 splash.html 与 assets/logo.png；玩家版 GM管理/无限充值/百连均为 0。
 
