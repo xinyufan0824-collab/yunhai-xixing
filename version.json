@@ -1,0 +1,1 @@
+{"appVersion":"1.0.0","notes":"Bump \"version\" by 1 every time you change heroes-config.json. Players' games compare this number and only apply the new hero skills/stats when it is higher than the version they already have. / 每次修改 heroes-config.json 时把 version 加 1，玩家游戏只会在版本号更高时才应用新的技能/数值。","updatedAt":"2026-12-16T00:00:00Z","version":1}
