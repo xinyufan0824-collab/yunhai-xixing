@@ -27,6 +27,31 @@ players only receive updates.
   and a player build without GM mode. Players cannot edit heroes; updates only
   ever come from this repository.
 
+## Versions & rollback / 版本与回退
+
+Every release gets a version name, so we can always go back.
+
+**Game versions** (the downloadable game itself):
+
+- `1.0.0` — first release
+- `1.1.0`, `1.2.0` … — new content (new mode, new heroes, big changes)
+- `1.1.1`, `1.1.2` … — small bug fixes only
+
+Each game version is published as a GitHub Release tagged `v1.0.0`, `v1.1.0`, etc.
+Old releases stay downloadable forever, so if a new version has a problem,
+players can re-download the previous version (rollback), and Eric can re-publish
+the older build as the current one.
+
+**Hero-config versions** (skills/stats only) are separate simple numbers:
+`version: 1`, `2`, `3` … in `heroes-config.json`. Every balance change bumps
+this number by 1. Players' games only apply a config with a higher number
+than the one they already have. To roll back a bad balance change, publish the
+old hero values again with a new, higher version number.
+
+**File history** — GitHub keeps every old version of every file in this repo.
+Any previous `heroes-config.json`, `version.json`, or README can be viewed and
+restored from the commit history at any time. Nothing is ever lost.
+
 ## Files
 
 - `heroes-config.json` — live hero skill/stat configuration (versioned)
