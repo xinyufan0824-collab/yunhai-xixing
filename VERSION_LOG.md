@@ -2,6 +2,16 @@
 
 > 每次更新后在此记录：版本号、日期、修改文件、更新内容、已知问题（规则 8）。
 
+## 游戏 1.4.1 — 2026-12-16（SYS-UPDATE 整包自动更新修复 + SYS-BUILD）
+- 整包自动更新修复（Eric 批准）：此前自定义 NSIS 安装包不生成 latest.yml、打包产物缺 resources/app-update.yml，electron-updater 从未真正工作。现已补齐：玩家版打包内含 resources/app-update.yml（GitHub provider: xinyufan0824-collab/yunhai-xixing）；新增 scripts/make-update-artifacts.js，构建玩家安装包后生成 dist/latest.yml（version/files[url,sha512,size,blockMapSize]/path/sha512/releaseDate）与 dist/Yunhai-Xixing-Setup-<版本>.exe.blockmap（app-builder 内容分块，支持差分下载，失败自动回退整包下载）。
+- 玩家体验：打开游戏约 4 秒后后台检查 GitHub 最新 Release，有新版自动后台下载（不打断游玩），下载完成弹窗中文提示「新版本已下载完成，现在重启游戏即可更新，存档不会受影响」，按钮「立即重启更新 / 稍后再说」；选稍后则下次打开再提示。离线/GitHub 不可达/无 latest.yml 时静默失败，绝不弹窗骚扰。DEV/GM 版仍禁用整包自动更新，避免覆盖 Eric 本地编辑。
+- 安装程序适配自动更新：安装前先静默等待游戏进程退出（最多约 10 秒，自动更新重启时游戏正在退出），仍在运行才弹中文提示「游戏还开着，请先关掉再点重试」（不再出现看不懂的 Error opening file）；静默安装不弹窗；自动更新重启（--force-run）时装完自动重新打开游戏，普通手动安装照常打开。
+- 发布说明（重要）：Eric 发布每个新版本时，GitHub Release 必须同时上传 3 个文件：Yunhai-Xixing-Setup-<版本>.exe + latest.yml + Yunhai-Xixing-Setup-<版本>.exe.blockmap，缺 latest.yml 玩家就收不到自动更新。玩家需手动安装 1.4.1 这一次，之后版本全部自动更新。
+- 顺带恢复：此前取消的压缩尝试曾改动素材/版本号，本版已从 backups/before-sizeopt-1.4.0/ 恢复 1.4.0 原始素材与 game/index.html（内容与精细度不省略），仅叠加自动更新修复与版本号 1.4.1；Electron 语言包保留 en-US/zh-CN/zh-TW。
+- 修改文件：main.js（setupAutoUpdate 中文弹窗/延迟检查/quitAndInstall(false,true)）、build/app-update.yml（新）、electron-builder.player.json（extraResources 放入 resources/app-update.yml）、scripts/make-update-artifacts.js（新）、scripts/installer-player.nsi、scripts/installer-dev.nsi、scripts/installer.nsi（1.4.1 + 等待退出/静默/force-run）、package.json、update-config.json、update-layer.js、game/index.html（版本角标 1.4.1）、splash.html（logo.png 恢复）、assets/（恢复原始素材）、VERSION_LOG.md。备份：backups/before-autoupdate-1.4.1/。
+- 构建：玩家版 Yunhai-Xixing-Setup-1.4.1.exe + latest.yml + .blockmap；DEV/GM 版 Yunhai-Xixing-DEV-GM-Setup-1.4.1.exe。旧版本安装包保留回滚。未发布 GitHub Release，Eric 先测试后手动发布（安装包超过 Muse 上传上限）。
+- 验证：node --check 全过；玩家版 GM 管理/无限充值/百连均为 0；latest.yml 的 sha512/size/blockMapSize 与安装包逐项核对一致，blockmap 可解析（6578 chunks）；asar 内 package.json 版本 1.4.1、含 anim 视频与 logo.png，stage resources 含 app-update.yml；用 electron-updater 的 GitHubProvider 对真实仓库做 feed 测试：能找到最新 tag v1.4.0 并尝试拉取其 latest.yml（当前 404，因 1.4.0 发布时未附 latest.yml，应用内静默忽略），resolveFiles 正确生成 1.4.1 安装包下载 URL。未在 Windows 实机验证 quitAndInstall 全流程；端到端证明需发布 1.4.1 后再发下一版（如 1.4.2）时观察 1.4.1 自动升级。
+
 ## 游戏 1.4.0 — 2026-12-16（SYS-RECRUIT 红将揭晓动态海报 + SYS-UI 页面音乐换曲）
 - 招募揭晓动态海报：抽到红将放大揭晓时（StarLake arrival），有动态海报的红将（天帝 0、嬴政 5、牛魔王 10、观音 15、孙悟空 25）海报动起来——视频帧绘入揭晓 canvas 与静态海报完全相同的位置/尺寸/羽化边缘，静止构图不放大缩小，星湖特效/花瓣/文字仍在上层；视频在开场仪式期间预加载，揭晓时从头静音循环播放，下一位/跳过/结束时暂停并释放。十连多位橙/红依次揭晓顺序、点击继续/跳过、红将停留 2.66s/橙将 2.1s 时长均不变。橙将无视频维持静态揭晓；阎王（20）、白骨精（30）视频暂缺自动回退静态海报，补 assets/anim20.mp4、anim30.mp4 重新打包即生效。视频晚就绪时 0.3s 淡入避免硬切；prefers-reduced-motion 时不加载视频。
 - 页面音乐换曲（Eric 试听选定 A B A A A A，Otomusu 免费商用免署名）：主页/大厅《皇帝宫殿》、招募（含结果页）《灯笼祭二胡》、战斗/七界演武/演武战斗《武侠月夜》、神将/布阵/图鉴/详情/养成《青瓷茶器竹林》、闯关地图《武侠旅路》、仙市《茶楼午后》。同曲页面共用同一播放实例切换不重播；不同曲目沿用原有淡出/淡入交叉；音量继续走设置 musicVolume；加载页《山魔王的宫殿》不变。历练任务/无限充值/胜利/惜败短曲保留原合成曲。
@@ -80,5 +90,5 @@
 - Linux 构建的 .exe 图标仍为默认 Electron 图标（Logo 已入项目，Windows/Wine 构建时嵌入）。
 - 玩家版经济未再平衡：移除无限充值后，元宝产出/价格需平衡一轮再发布。
 - 玩家版内 GM 代码仍存在但不可达（无入口、命令守卫、文案清除）；彻底删除留待模块化阶段。
-- 整包自动更新依赖 electron-builder 的 Release 产物；自定义 NSIS 安装包不生成 latest.yml，后续整包更新需 Windows/Wine 构建或手动换安装包。神将配置更新不受影响。
+- 整包自动更新已于 1.4.1 修复（latest.yml + blockmap + app-update.yml）；每个 Release 必须同时上传安装包、latest.yml、.blockmap 三个文件。1.4.1 需玩家手动安装一次，之后自动。Windows 实机 quitAndInstall 全流程待下一版发布时端到端验证。
 - 玩家存档为本机存储，无云存档同步。
