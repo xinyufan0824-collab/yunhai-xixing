@@ -2,6 +2,16 @@
 
 > 每次更新后在此记录：版本号、日期、修改文件、更新内容、已知问题（规则 8）。
 
+## 游戏 1.5.1 — 2026-12-19（SYS-UI/SYS-GROW/SYS-SAVE 背包重设计+碎片图标+橙将自选新手礼包+天帝/嬴政视频加载页，测试版未发布）
+- 神将碎片图标（开发者批准样品）：全56位现行神将各一张菱形水晶碎片图标（局内海报脸部裁切+稀有度色边框发光+金色内线+小碎片角标，256×256透明webp约26KB/张），内嵌 art/frag{id}.webp；源图/对照图在 fragment-icons/（contact-all56.jpg）。
+- 背包重设计：货币（元宝/铜钱/招募卷轴/修为丹）放顶部固定栏，不进格子；神将碎片改格子网格（碎片图标+名称+稀有度/界/升星进度+持有/下次所需+进度条+可升星角标，点格子跳神将详情，按稀有度→界排序，只显示已有碎片或已拥有神将，逻辑不变）；道具格子区+空状态+未来道具预留；详情页与养成页升星处加碎片小图标。
+- 橙将自选道具（开发者要求）：亮版金翼橙晶图标抠图透明内嵌 art/orangepick.webp；新存档（首次进入/重开）弹窗新手礼包「点击领取」得橙将自选×1进背包；背包道具格点使用→14位橙将列表挑选（重复转碎片+80，新结识自动上阵空位，消耗1个）；GM管理底部加「橙将自选+1」。
+- 新手不再送初始神将：新存档阵容为空（原孙悟空/猪八戒/唐僧/仙子/侍卫移除），靠橙将自选+招募组队；空队布阵/战斗有引导提示不崩溃，空阵位不再自动塞孙悟空；老存档不受影响（礼包仅新档，存档导入兼容 orangePick/giftPending 与空阵容）。
+- 加载页改版（开发者提供视频）：天帝/嬴政两支横屏视频每次启动随机二选一（各50%），全屏16秒正放+倒放无缝循环（1280×720/24fps/CRF26约3.3MB/支，poster兜底帧），金色云海西行标题+加载条，游戏就绪后「加载中」变「开始游戏」金色按钮（hover/按下效果），点击淡出进游戏；加载音乐《英雄归还》照常播放、点击后淡出；无边框窗改1280×720，20秒兜底启用按钮，加载失败按钮禁用并报错。新增 splash-preload.js（开始信号IPC）。
+- 修改文件：game/index.html（frag/orangepick内嵌、backpack重写、welcomeGift/orangePickMenu、starter/giftPending/orangePick、空队引导、GM橙将自选+1、版本角标1.5.1）、splash.html（重写）、splash-preload.js（新）、main.js（1280×720、ready启用按钮、IPC开始）、assets/loading-video.mp4+loading-video2.mp4+loading-poster.jpg+loading-poster2.jpg（新）、scripts/build-variants.js、electron-builder.player/dev.json（splash-preload打包）、package.json、update-config.json、update-layer.js、scripts/installer-player.nsi、scripts/installer-dev.nsi（1.5.1）、VERSION_LOG.md。备份：backups/before-backpack-1.5.1/。
+- 构建：玩家版+DEV/GM版1.5.1安装包、latest.yml、blockmap（dist/）；安装包图标只用NSIS编译期Icon，resedit只嵌stage游戏exe。未发布GitHub Release，开发者先测试；发布仍须上传exe+latest.yml+blockmap三个文件。
+- 验证：双版本17/17脚本node --check全过（+main/preload/splash-preload/update-layer）；玩家版GM管理/无限充值均为0；双版本asar内含56张frag贴图+orangepick+两支加载视频；新存档流程逻辑检查全过（无初始神将/礼包领取/橙将挑选消耗/重复转碎片/空队引导/GM发放）；加载页Electron无头截图验证（天帝/嬴政两版、按钮加载中→开始游戏）。未在Windows实机运行。
+
 ## 游戏 1.5.0 — 2026-12-19（SYS-GROW/SYS-DATA/SYS-SAVE/SYS-UI 加法池+碎片升星+背包+全56位神将新局内模型，测试版未发布）
 - 红将动态海报补齐（开发者自制提供）：牛魔王 anim10（替换放大缩小旧版）、观音 anim15（替换震动旧版）、阎王 anim20（新增）、孙悟空 anim25（重做替换）、白骨精 anim30（新增），原1200×1312/6秒/50fps，居中裁切720×960、正放+倒放12秒无缝循环、24fps、CRF23（2.0–2.8MB）。至此7位红将动态海报全齐（天帝/嬴政保留原版）。旧 anim10/15/25 备份 backups/before-anim-eric-1.5.0/。双版本安装包重打，latest.yml/blockmap 重新生成；安装包图标只用 NSIS 编译期 Icon，未对安装包做 resedit。验证：双版本17/17脚本 node --check 全过；玩家版 GM管理/无限充值均为0；双版本 asar 内含7支 anim。未发布，未在 Windows 实机运行。
 - 加载页音乐更换 + 孙悟空动态海报（开发者选定/提供）：加载页音乐由《山魔王的宫殿》换为 Otomusu《英雄の帰還》（免费商用免署名），取0:15起凯旋英雄段做33秒无缝循环（3秒交叉淡化），-16.00 LUFS、128kbps，替换 assets/loading.mp3，splash 自动播放/淡入淡出不变。孙悟空动态海报为开发者自制版（原1200×1312/6秒/50fps），居中裁切720×960、正放+倒放12秒无缝循环、24fps、CRF23约2.2MB，替换 assets/anim25.mp4（构图比旧版宽，不再太大屏）；旧 loading.mp3 与旧 anim25 备份 backups/before-loadingmusic-1.5.0/。双版本安装包重打，latest.yml/blockmap 重新生成；安装包图标只用 NSIS 编译期 Icon，未对安装包做 resedit。验证：双版本17/17脚本 node --check 全过；玩家版 GM管理/无限充值均为0。未发布，未在 Windows 实机运行。
