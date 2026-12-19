@@ -2,6 +2,16 @@
 
 > 每次更新后在此记录：版本号、日期、修改文件、更新内容、已知问题（规则 8）。
 
+## 游戏 1.4.2 — 2026-12-19（SYS-BATTLE/SYS-DATA/SYS-GM/SYS-UI 特色数值 + 物防/法防 + 删除速度 + 眩晕扩展，测试版未发布）
+- 新增 7 个特色数值（Eric 批准，GM管理→神将属性→特色数值可改）：暴击率 critRate、暴击伤害 critDmg、闪避 dodge、反伤 reflect、吸血 lifesteal、怒气回复 rageRegen、命中 hit。普攻与绝技（含连击）均可暴击/被闪避；实际闪避=min(60%, max(0, 闪避-命中))，闪避成功跳过该目标火烧/减怒；反伤按实际受到伤害反弹且不连锁、闪避不反伤；吸血按实际造成伤害回血；怒气回复在自己行动后（眩晕跳过也回复）额外加怒。默认值按定位特色分配（刺客高暴击 孙悟空25%/+120%、罗刹女25%/+110%；灵巧高闪避 玉面狐狸20%；坦克高反伤 牛魔王/尸魔将军25%；魔妖高吸血 血魔25%最高；辅助高怒气回复 观音/唐僧/王母/阿难/明月+2；精准高命中 狄仁杰30%、李信25%），全表见 特色数值默认值-1.4.2.txt。召唤物特色数值均为 0。
+- 防御拆分为物防 pdef / 法防 mdef（Eric 要求），每位神将新增伤害类型 dmgType（物理/法术，GM 可改，普攻与绝技同类型）：人/妖/圣界默认物理（嬴政/白起/牛魔王/孙悟空/猪八戒等），仙/佛/冥/魔界默认法术（天帝/观音/阎王/白骨精等），例外如金吒/天兵/金刚/护法/钟馗/牛头/阿修罗女/尸魔将军/罗刹女/血魔为物理，上官婉儿/玉兔精/白鹿精/清风/明月/高翠兰/心魔为法术。伤害公式不变，仅按类型取目标物防或法防（破防同理）。物防/法防由旧防御换算并带倾斜（坦克双高、金刚/侍卫物防高、观音/唐僧法防高、魔界法防偏低），整体坦度接近旧版。战力公式改为生命/攻击/(物防+法防)/2。
+- 删除速度（Eric 要求）：详情页、养成页、GM编辑、战力、帮助文案均不再有速度；行动顺序不变（仍按 1 至 6 号位交替、同号我方先手、召唤物最后）。内部 spd 字段仅作兼容保留，不显示不计战力。
+- 眩晕扩展（Eric 要求）：新增晕三人 stunThree / 晕四人 stunFour / 晕五人 stunFive / 晕六人 stunSix（GM控制与连击页可改），语义与原晕一人/晕两人一致：六种概率互斥、相加不超过 100%，每次绝技一次判定决定晕几人（从高到低累计判定），人数不超过技能目标范围内活着的敌人，持续回合仍用眩晕回合 stunTurns。默认新字段均为 0，不改变现有神将技能（紫蓝技能草案未并入，Eric 未批准）。
+- 配置兼容：新导出含全部新字段且不再含 spd/def；旧配置（只有 def/spd、缺新字段）导入自动转换（def→物防=法防=def，spd 忽略，新数值/眩晕三至六人用默认值）；远程 heroes-config 同样经 Rules.check 转换。旧存档不受影响（神将规则与玩家进度分离）。
+- 修改文件：game/index.html（Rules 范围/默认值/标签/校验/导入、战斗 hit/applyDamage/fighter/怒气回复、详情/养成显示、GM 字段、文案、版本角标 1.4.2）、package.json、update-config.json、update-layer.js、scripts/installer-player.nsi、scripts/installer-dev.nsi、scripts/installer.nsi（1.4.2）、特色数值默认值-1.4.2.txt（新）、VERSION_LOG.md。备份：backups/before-newstats-1.4.2/。
+- 构建：玩家版 + DEV/GM 版 1.4.2 安装包、latest.yml、blockmap（见 dist/）；旧安装包保留。未发布 GitHub Release，Eric 先测试。发布时仍须上传 exe + latest.yml + blockmap 三个文件，玩家 1.4.1 打开游戏应自动更新到 1.4.2（端到端验证自动更新）。
+- 验证：双版本 17/17 脚本 node --check 全过；玩家版 GM 管理/无限充值/百连/速度均为 0；无头模拟全过（56 位默认值齐全、导出无 spd/def 且往返一致、旧配置 def/spd 转换、暴击事件与约 2 倍伤害、闪避 60% 上限与命中抵消、反伤+吸血净值、物理看物防/法术看法防、观音怒气回复、整场战斗模拟、眩晕六人概率和校验/旧配置兼容/实战眩晕与回合数）。未在 Windows 实机运行。
+
 ## 游戏 1.4.1 — 2026-12-16（SYS-UPDATE 整包自动更新修复 + SYS-BUILD）
 - 整包自动更新修复（Eric 批准）：此前自定义 NSIS 安装包不生成 latest.yml、打包产物缺 resources/app-update.yml，electron-updater 从未真正工作。现已补齐：玩家版打包内含 resources/app-update.yml（GitHub provider: xinyufan0824-collab/yunhai-xixing）；新增 scripts/make-update-artifacts.js，构建玩家安装包后生成 dist/latest.yml（version/files[url,sha512,size,blockMapSize]/path/sha512/releaseDate）与 dist/Yunhai-Xixing-Setup-<版本>.exe.blockmap（app-builder 内容分块，支持差分下载，失败自动回退整包下载）。
 - 玩家体验：打开游戏约 4 秒后后台检查 GitHub 最新 Release，有新版自动后台下载（不打断游玩），下载完成弹窗中文提示「新版本已下载完成，现在重启游戏即可更新，存档不会受影响」，按钮「立即重启更新 / 稍后再说」；选稍后则下次打开再提示。离线/GitHub 不可达/无 latest.yml 时静默失败，绝不弹窗骚扰。DEV/GM 版仍禁用整包自动更新，避免覆盖 Eric 本地编辑。
